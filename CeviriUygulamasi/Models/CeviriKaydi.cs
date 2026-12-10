@@ -16,9 +16,8 @@ public class CeviriKaydi
     public double? Benzerlik { get; set; }
 
     // Geçmiş listesinde görünen metin
-    public override string ToString()
-    {
-        string kisa = KaynakMetin.Length > 30 ? KaynakMetin[..30] + "…" : KaynakMetin;
-        return $"[{Tarih:dd.MM HH:mm}] {KaynakDilKodu} → {HedefDilKodu}: {kisa}";
-    }
+    public override string ToString() =>
+        $"[{Tarih:dd.MM HH:mm}]  {KaynakDilKodu} → {HedefDilKodu}:  {Kisalt(KaynakMetin)}  ⟶  {Kisalt(CeviriMetni)}";
+
+    private static string Kisalt(string metin) => metin.Length > 45 ? metin[..45] + "…" : metin;
 }

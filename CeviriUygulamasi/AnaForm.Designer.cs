@@ -34,7 +34,12 @@ partial class AnaForm
         lblDurum = new ToolStripStatusLabel();
         prgIstek = new ToolStripProgressBar();
         ipucu = new ToolTip(components);
+        grpGecmis = new GroupBox();
+        lstGecmis = new ListBox();
+        lblGecmisBilgi = new Label();
+        btnGecmisTemizle = new Button();
         tlpMetinler.SuspendLayout();
+        grpGecmis.SuspendLayout();
         stsDurum.SuspendLayout();
         SuspendLayout();
         //
@@ -170,6 +175,48 @@ partial class AnaForm
         btnCevir.Text = "Çevir";
         btnCevir.Click += btnCevir_Click;
         //
+        // grpGecmis
+        //
+        grpGecmis.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        grpGecmis.Controls.Add(lstGecmis);
+        grpGecmis.Controls.Add(lblGecmisBilgi);
+        grpGecmis.Controls.Add(btnGecmisTemizle);
+        grpGecmis.Location = new Point(12, 322);
+        grpGecmis.Name = "grpGecmis";
+        grpGecmis.Size = new Size(856, 236);
+        grpGecmis.TabIndex = 7;
+        grpGecmis.TabStop = false;
+        grpGecmis.Text = "Çeviri Geçmişi";
+        //
+        // lstGecmis
+        //
+        lstGecmis.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lstGecmis.IntegralHeight = false;
+        lstGecmis.Location = new Point(10, 22);
+        lstGecmis.Name = "lstGecmis";
+        lstGecmis.Size = new Size(836, 168);
+        lstGecmis.TabIndex = 0;
+        lstGecmis.DoubleClick += lstGecmis_DoubleClick;
+        //
+        // lblGecmisBilgi
+        //
+        lblGecmisBilgi.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        lblGecmisBilgi.AutoSize = true;
+        lblGecmisBilgi.ForeColor = SystemColors.GrayText;
+        lblGecmisBilgi.Location = new Point(10, 205);
+        lblGecmisBilgi.Name = "lblGecmisBilgi";
+        lblGecmisBilgi.Text = "Bir kayda çift tıklayarak metni ve çeviriyi tekrar yükleyebilirsiniz.";
+        //
+        // btnGecmisTemizle
+        //
+        btnGecmisTemizle.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnGecmisTemizle.Location = new Point(716, 198);
+        btnGecmisTemizle.Name = "btnGecmisTemizle";
+        btnGecmisTemizle.Size = new Size(130, 30);
+        btnGecmisTemizle.TabIndex = 1;
+        btnGecmisTemizle.Text = "Geçmişi Temizle";
+        btnGecmisTemizle.Click += btnGecmisTemizle_Click;
+        //
         // stsDurum
         //
         stsDurum.Items.AddRange(new ToolStripItem[] { lblDurum, prgIstek });
@@ -195,7 +242,7 @@ partial class AnaForm
         AcceptButton = null;
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(880, 350);
+        ClientSize = new Size(880, 590);
         Controls.Add(lblKaynak);
         Controls.Add(cmbKaynak);
         Controls.Add(btnDegistir);
@@ -208,15 +255,19 @@ partial class AnaForm
         Controls.Add(btnTemizle);
         Controls.Add(btnKopyala);
         Controls.Add(btnCevir);
+        Controls.Add(grpGecmis);
         Controls.Add(stsDurum);
         Font = new Font("Segoe UI", 9F);
-        MinimumSize = new Size(760, 380);
+        MinimumSize = new Size(760, 560);
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Çok Dilli Sözlük ve Çeviri";
         FormClosing += AnaForm_FormClosing;
+        Load += AnaForm_Load;
         tlpMetinler.ResumeLayout(false);
         tlpMetinler.PerformLayout();
+        grpGecmis.ResumeLayout(false);
+        grpGecmis.PerformLayout();
         stsDurum.ResumeLayout(false);
         stsDurum.PerformLayout();
         ResumeLayout(false);
@@ -241,4 +292,8 @@ partial class AnaForm
     private ToolStripStatusLabel lblDurum;
     private ToolStripProgressBar prgIstek;
     private ToolTip ipucu;
+    private GroupBox grpGecmis;
+    private ListBox lstGecmis;
+    private Label lblGecmisBilgi;
+    private Button btnGecmisTemizle;
 }

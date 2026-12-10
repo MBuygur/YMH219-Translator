@@ -6,18 +6,36 @@ namespace CeviriUygulamasi;
 public partial class AnaForm : Form
 {
     private readonly ICeviriServisi _servis;
+    private readonly GecmisServisi _gecmis;
     private CancellationTokenSource? _iptal; // null değilse bir istek sürüyor demektir
 
-    // CEVIRI_API_ADRESI ortam değişkeni yalnızca test içindir (ör. çevrimdışı hatayı göstermek).
-    public AnaForm() : this(new CeviriServisi(Environment.GetEnvironmentVariable("CEVIRI_API_ADRESI")))
+    // CEVIRI_API_ADRESI ve CEVIRI_GECMIS_DOSYASI ortam değişkenleri yalnızca test içindir
+    // (ör. çevrimdışı hatayı göstermek veya ayrı bir geçmiş dosyası kullanmak).
+    public AnaForm() : this(
+        new CeviriServisi(Environment.GetEnvironmentVariable("CEVIRI_API_ADRESI")),
+        new GecmisServisi(Environment.GetEnvironmentVariable("CEVIRI_GECMIS_DOSYASI")))
     {
     }
 
-    public AnaForm(ICeviriServisi servis)
+    public AnaForm(ICeviriServisi servis, GecmisServisi gecmis)
     {
         InitializeComponent();
         _servis = servis;
+        _gecmis = gecmis;
         DilleriYukle();
+    }
+
+    private async void AnaForm_Load(object? sender, EventArgs e)
+    {
+        try
+        {
+            await _gecmis.YukleAsync();
+        }
+        catch (GecmisHatasi hata)
+        {
+            DurumYaz(hata.Message, Color.Firebrick);
+        }
+        GecmisiGoster();
     }
 
     private void DilleriYukle()
@@ -54,6 +72,8 @@ public partial class AnaForm : Form
 
             string oran = kayit.Benzerlik is double b ? $" · eşleşme %{b * 100:0}" : "";
             DurumYaz($"Çeviri tamamlandı: {kaynak.Ad} → {hedef.Ad}{oran}", Color.DarkGreen);
+
+            await GecmiseEkleAsync(kayit);
         }
         catch (CeviriHatasi hata)
         {
@@ -94,6 +114,70 @@ public partial class AnaForm : Form
     {
         lblDurum.Text = mesaj;
         lblDurum.ForeColor = renk;
+    }
+
+    // ---------------- Geçmiş ----------------
+
+    private async Task GecmiseEkleAsync(CeviriKaydi kayit)
+    {
+        try
+        {
+            await _gecmis.EkleAsync(kayit);
+        }
+        catch (GecmisHatasi hata)
+        {
+            // Çeviri başarılı oldu; yalnızca dosyaya yazılamadı, bunu bildirmek yeterli
+            DurumYaz(hata.Message, Color.Firebrick);
+        }
+        GecmisiGoster();
+    }
+
+    private void GecmisiGoster()
+    {
+        lstGecmis.BeginUpdate();
+        lstGecmis.Items.Clear();
+        foreach (CeviriKaydi kayit in _gecmis.Kayitlar)
+            lstGecmis.Items.Add(kayit);
+        lstGecmis.EndUpdate();
+        grpGecmis.Text = $"Çeviri Geçmişi ({_gecmis.Kayitlar.Count})";
+    }
+
+    private void lstGecmis_DoubleClick(object? sender, EventArgs e)
+    {
+        if (lstGecmis.SelectedItem is not CeviriKaydi kayit || _iptal != null)
+            return;
+
+        // Kayıttaki dil kodu listede yoksa mevcut seçim korunur
+        if (DilListesi.KodaGoreBul(kayit.KaynakDilKodu) is Dil kaynak)
+            cmbKaynak.SelectedItem = kaynak;
+        if (DilListesi.KodaGoreBul(kayit.HedefDilKodu) is Dil hedef)
+            cmbHedef.SelectedItem = hedef;
+
+        txtKaynak.Text = kayit.KaynakMetin;
+        txtHedef.Text = kayit.CeviriMetni;
+        DurumYaz($"Geçmişten yüklendi ({kayit.Tarih:dd.MM.yyyy HH:mm}).", SystemColors.ControlText);
+    }
+
+    private async void btnGecmisTemizle_Click(object? sender, EventArgs e)
+    {
+        if (_gecmis.Kayitlar.Count == 0)
+            return;
+
+        DialogResult cevap = MessageBox.Show(this, "Tüm çeviri geçmişi silinsin mi?", "Geçmişi Temizle",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (cevap != DialogResult.Yes)
+            return;
+
+        try
+        {
+            await _gecmis.TemizleAsync();
+            DurumYaz("Çeviri geçmişi temizlendi.", SystemColors.ControlText);
+        }
+        catch (GecmisHatasi hata)
+        {
+            DurumYaz(hata.Message, Color.Firebrick);
+        }
+        GecmisiGoster();
     }
 
     // ---------------- Diğer kontroller ----------------
