@@ -25,15 +25,24 @@ public class CeviriServisi : ICeviriServisi, IDisposable
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
     }
 
-    public async Task<CeviriKaydi> CevirAsync(string metin, Dil kaynak, Dil hedef, CancellationToken iptal = default)
+    /// <summary>
+    /// Girdiyi API'ye gitmeden önce kontrol eder. Form da istek başlatmadan önce bunu çağırır.
+    /// </summary>
+    public static void GirdiyiDogrula(string? metin, Dil kaynak, Dil hedef)
     {
-        metin = (metin ?? "").Trim();
-        if (metin.Length == 0)
+        int uzunluk = (metin ?? "").Trim().Length;
+        if (uzunluk == 0)
             throw new CeviriHatasi("Lütfen çevrilecek bir metin girin.");
-        if (metin.Length > AzamiKarakter)
-            throw new CeviriHatasi($"Metin en fazla {AzamiKarakter} karakter olabilir (şu an {metin.Length}).");
+        if (uzunluk > AzamiKarakter)
+            throw new CeviriHatasi($"Metin en fazla {AzamiKarakter} karakter olabilir (şu an {uzunluk}).");
         if (kaynak.Kod == hedef.Kod)
             throw new CeviriHatasi("Kaynak ve hedef dil aynı olamaz.");
+    }
+
+    public async Task<CeviriKaydi> CevirAsync(string metin, Dil kaynak, Dil hedef, CancellationToken iptal = default)
+    {
+        GirdiyiDogrula(metin, kaynak, hedef);
+        metin = metin.Trim();
 
         string url = $"{_adres}?q={Uri.EscapeDataString(metin)}" +
                      $"&langpair={Uri.EscapeDataString(kaynak.Kod + "|" + hedef.Kod)}";

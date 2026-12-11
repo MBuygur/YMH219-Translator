@@ -64,6 +64,19 @@ public partial class AnaForm : Form
         if (cmbKaynak.SelectedItem is not Dil kaynak || cmbHedef.SelectedItem is not Dil hedef)
             return;
 
+        // Hatalı girişi istek başlamadan yakala; arayüz "çevriliyor" moduna hiç geçmesin
+        try
+        {
+            CeviriServisi.GirdiyiDogrula(txtKaynak.Text, kaynak, hedef);
+        }
+        catch (CeviriHatasi hata)
+        {
+            DurumYaz(hata.Message, Color.Firebrick);
+            MessageBox.Show(this, hata.Message, "Eksik veya hatalı giriş", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            txtKaynak.Focus();
+            return;
+        }
+
         IstekBasladi(kaynak, hedef);
         try
         {
